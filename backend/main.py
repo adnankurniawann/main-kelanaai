@@ -1,4 +1,6 @@
-"""KelanaAI - presentation layer: menangani input pengguna dan tampilan output."""
+"""KelanaAI - presentation layer: REST API (FastAPI) dan aplikasi konsol."""
+
+from fastapi import FastAPI
 
 from services.trip_service import (
     calculate_daily_budget,
@@ -7,6 +9,25 @@ from services.trip_service import (
     get_travel_season,
     get_trip_category,
 )
+
+app = FastAPI(
+    title="KelanaAI API",
+    description="API rencana perjalanan KelanaAI.",
+    version="0.2.0",
+)
+
+
+@app.get("/api/v1/recommendations", tags=["trip"])
+def read_recommendations():
+    """Daftar rekomendasi tempat wisata."""
+    return get_recommended_places()
+
+
+@app.get("/api/v1/transportations", tags=["trip"])
+def read_transportations():
+    """Daftar pilihan moda transportasi."""
+    return get_transportations()
+
 
 LINE = "=" * 34
 LABEL_WIDTH = 13

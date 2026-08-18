@@ -9,8 +9,9 @@ perjalanan, kategori musim, anggaran harian, serta rekomendasi tempat dan transp
 ```
 main-kelanaai/
 ├── README.md
+├── requirements.txt
 ├── backend/
-│   ├── main.py                  # presentation layer (input & output)
+│   ├── main.py                  # presentation layer (REST API + konsol)
 │   └── services/
 │       └── trip_service.py      # logika bisnis
 └── frontend/
@@ -23,11 +24,32 @@ secara terpisah.
 
 ## Menjalankan
 
-Butuh Python 3.8+.
+Butuh Python 3.8+. Pasang dependensi terlebih dahulu:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Aplikasi konsol
 
 ```bash
 python backend/main.py
 ```
+
+### REST API
+
+Dijalankan dari dalam folder `backend/`:
+
+```bash
+uvicorn main:app --reload
+```
+
+Swagger UI tersedia di http://localhost:8000/docs.
+
+| Method | Endpoint                    | Contoh Response                             |
+| ------ | --------------------------- | ------------------------------------------- |
+| GET    | `/api/v1/recommendations`   | `["Tokyo Tower", "Mount Fuji", "Shibuya"]`  |
+| GET    | `/api/v1/transportations`   | `["Bus", "Train", "Flight"]`                |
 
 ## Input
 
@@ -82,3 +104,4 @@ Transportation Options
 - `v0.1.0` — rilis awal aplikasi konsol KelanaAI.
 - `session-2` — modularisasi logika bisnis ke `services/trip_service.py` dan penambahan
   kategori perjalanan, season, anggaran harian, serta rekomendasi tempat.
+- Endpoint REST `/api/v1/recommendations` dan `/api/v1/transportations` menggunakan FastAPI.
