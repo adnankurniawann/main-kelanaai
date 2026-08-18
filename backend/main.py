@@ -1,7 +1,15 @@
-"""KelanaAI - aplikasi konsol sederhana untuk merangkum rencana perjalanan."""
+"""KelanaAI - presentation layer: menangani input pengguna dan tampilan output."""
 
-LINE = "=" * 24
-LABEL_WIDTH = 12
+from services.trip_service import (
+    calculate_daily_budget,
+    get_recommended_places,
+    get_transportations,
+    get_travel_season,
+    get_trip_category,
+)
+
+LINE = "=" * 34
+LABEL_WIDTH = 13
 
 
 def ask_text(prompt):
@@ -14,12 +22,17 @@ def ask_text(prompt):
 
 
 def ask_int(prompt):
-    """Minta input angka bulat, ulangi selama input belum valid."""
+    """Minta input angka bulat positif, ulangi selama input belum valid."""
     while True:
         try:
-            return int(input(prompt).strip())
+            value = int(input(prompt).strip())
         except ValueError:
             print("Masukkan angka bulat, contoh: 5")
+            continue
+        if value <= 0:
+            print("Jumlah hari harus lebih dari 0.")
+            continue
+        return value
 
 
 def ask_float(prompt):
@@ -31,15 +44,19 @@ def ask_float(prompt):
             print("Masukkan angka, contoh: 1500 atau 1500.50")
 
 
-def format_budget(budget):
-    """Tampilkan budget tanpa desimal jika nilainya bulat."""
-    if budget.is_integer():
-        return f"{budget:,.0f}"
-    return f"{budget:,.2f}"
+def format_number(value):
+    """Tampilkan angka tanpa desimal jika nilainya bulat."""
+    if float(value).is_integer():
+        return f"{value:,.0f}"
+    return f"{value:,.2f}"
 
 
 def print_trip_summary(destination, country, days, budget, currency, travel_month):
-    """Cetak ringkasan rencana perjalanan dalam format tabel sederhana."""
+    """Cetak ringkasan perjalanan lengkap dengan kategori, season, dan rekomendasi."""
+    category = get_trip_category(budget)
+    season = get_travel_season(travel_month)
+    daily_budget = calculate_daily_budget(budget, days)
+
     print()
     print(LINE)
     print("KelanaAI")
@@ -47,9 +64,19 @@ def print_trip_summary(destination, country, days, budget, currency, travel_mont
     print(f"{'Destination':<{LABEL_WIDTH}} : {destination}")
     print(f"{'Country':<{LABEL_WIDTH}} : {country}")
     print(f"{'Days':<{LABEL_WIDTH}} : {days}")
-    print(f"{'Budget':<{LABEL_WIDTH}} : {format_budget(budget)} {currency}")
-    print(f"{'Currency':<{LABEL_WIDTH}} : {currency}")
+    print(f"{'Budget':<{LABEL_WIDTH}} : {format_number(budget)} {currency}")
+    print(f"{'Category':<{LABEL_WIDTH}} : {category}")
+    print(f"{'Daily Budget':<{LABEL_WIDTH}} : {format_number(daily_budget)} {currency}/Day")
     print(f"{'Travel Month':<{LABEL_WIDTH}} : {travel_month}")
+    print(f"{'Season':<{LABEL_WIDTH}} : {season}")
+    print()
+    print("Recommended Places")
+    for place in get_recommended_places():
+        print(f"- {place}")
+    print()
+    print("Transportation Options")
+    for transportation in get_transportations():
+        print(f"- {transportation}")
     print(LINE)
 
 

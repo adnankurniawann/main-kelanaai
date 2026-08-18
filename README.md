@@ -1,22 +1,25 @@
 # KelanaAI
 
-Aplikasi konsol sederhana untuk mencatat dan menampilkan ringkasan rencana perjalanan.
-Pengguna memasukkan tujuan, negara, lama perjalanan, budget, mata uang, dan bulan
-keberangkatan; program menampilkannya kembali dalam format ringkasan yang rapi.
+Aplikasi konsol untuk merangkum rencana perjalanan: pengguna memasukkan tujuan, lama
+perjalanan, dan anggaran, lalu program menampilkan ringkasan lengkap dengan kategori
+perjalanan, kategori musim, anggaran harian, serta rekomendasi tempat dan transportasi.
 
 ## Struktur Proyek
 
 ```
-kelana-ai/
+main-kelanaai/
 ├── README.md
 ├── backend/
-│   └── main.py
+│   ├── main.py                  # presentation layer (input & output)
+│   └── services/
+│       └── trip_service.py      # logika bisnis
 └── frontend/
     └── .gitkeep
 ```
 
-- `backend/` — logika aplikasi (saat ini berupa aplikasi konsol Python).
-- `frontend/` — disiapkan untuk antarmuka web pada tahap berikutnya.
+Pemisahan tanggung jawab: `main.py` hanya mengurus interaksi pengguna, sementara semua
+aturan bisnis berada di `services/trip_service.py` sehingga bisa dipakai ulang dan diuji
+secara terpisah.
 
 ## Menjalankan
 
@@ -28,30 +31,54 @@ python backend/main.py
 
 ## Input
 
-| Variabel       | Tipe    | Contoh     |
-| -------------- | ------- | ---------- |
-| `destination`  | String  | Japan      |
-| `country`      | String  | Japan      |
-| `days`         | Integer | 5          |
-| `budget`       | Float   | 1500       |
-| `currency`     | String  | USD        |
-| `travel_month` | String  | December   |
+| Variabel       | Tipe    | Contoh   |
+| -------------- | ------- | -------- |
+| `destination`  | String  | Japan    |
+| `country`      | String  | Japan    |
+| `days`         | Integer | 5        |
+| `budget`       | Float   | 1500     |
+| `currency`     | String  | USD      |
+| `travel_month` | String  | December |
+
+## Logika Bisnis (`services/trip_service.py`)
+
+| Fungsi                   | Aturan                                                        |
+| ------------------------ | ------------------------------------------------------------- |
+| `get_trip_category`      | `< 1000` Backpacker · `1000–3000` Standard · `> 3000` Luxury  |
+| `get_travel_season`      | December → Peak Season · June → Holiday Season · lainnya → Regular Season |
+| `calculate_daily_budget` | `budget / days`                                               |
+| `get_recommended_places` | list tempat rekomendasi, ditampilkan lewat loop `for`         |
+| `get_transportations`    | list pilihan moda transportasi                                |
 
 ## Contoh Output
 
 ```
-========================
+==================================
 KelanaAI
-========================
-Destination  : Japan
-Country      : Japan
-Days         : 5
-Budget       : 1,500 USD
-Currency     : USD
-Travel Month : December
-========================
+==================================
+Destination   : Japan
+Country       : Japan
+Days          : 5
+Budget        : 1,500 USD
+Category      : Standard
+Daily Budget  : 300 USD/Day
+Travel Month  : December
+Season        : Peak Season
+
+Recommended Places
+- Tokyo Tower
+- Mount Fuji
+- Shibuya
+
+Transportation Options
+- Bus
+- Train
+- Flight
+==================================
 ```
 
 ## Versi
 
 - `v0.1.0` — rilis awal aplikasi konsol KelanaAI.
+- `session-2` — modularisasi logika bisnis ke `services/trip_service.py` dan penambahan
+  kategori perjalanan, season, anggaran harian, serta rekomendasi tempat.
